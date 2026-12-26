@@ -1,6 +1,9 @@
 *
 !/.gitignore
 !/app.py
+!/aturan.py
+!/test_aturan.py
+!/jalankan.cmd
 !/requirements.txt
 !/demo.html
 !/README.md

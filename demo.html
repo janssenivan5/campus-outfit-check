@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outfit Kampus · Simulasi</title>
+<style>
+* {box-sizing:border-box}
+body {background:#eff4fa;color:#102c49;font:16px/1.5 system-ui;margin:0}
+main {max-width:900px;margin:auto;padding:5vw}
+h1 {font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;margin:4px 0}
+p {margin:0 0 20px}
+strong {color:#035abb}
+section {background:white;padding:24px;border-radius:20px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+figure {margin:0;background:#e6f0ff;display:grid;place-items:center;border-radius:14px;min-height:220px;aspect-ratio:4/5}
+img {width:100%;height:100%;object-fit:contain;min-height:0}
+label {display:block;font-weight:600}
+select,button,input {width:100%;font:inherit;padding:10px;border-radius:10px;margin:5px 0 14px;border:1px solid #bfcede;background:white;color:inherit}
+button {background:#075ec8;color:white;border:none;font-weight:600;cursor:pointer}
+dialog {width:min(94vw,520px);border:0;border-radius:16px}
+video {width:100%}
+output {display:block;padding:16px;background:#e6f0ff;border-radius:12px;white-space:pre-line}
+output[data-status="Sesuai"] {background:#d4f6e8;color:#095035}
+output[data-status="Tidak sesuai"] {background:#ffebe6;color:#882e14}
+@media(max-width:650px){section{grid-template-columns:1fr;padding:16px}figure{aspect-ratio:auto}img{max-height:360px}}
+</style>
+<main>
+<strong>SIMULASI MANUAL</strong>
+<h1>Outfit Kampus</h1>
+<p>Coba aturan Crocs dan crop top. Pilih kondisi secara manual. Foto opsional dan hanya ditampilkan di perangkat ini.</p>
+<section>
+<div>
+<figure><span id="empty">Pratinjau foto</span><img hidden alt="Foto outfit" id="preview"></figure>
+<button id="camera">Ambil foto</button>
+<label>Unggah foto<input id="upload" type="file" accept="image/*"></label>
+<div role="alert" id="error"></div>
+</div>
+<form>
+<label>Lokasi pemeriksaan<select name="place"><option value="general">Area umum / kelas reguler</option><option value="exam">Masuk ruang ujian</option></select></label>
+<label>Alas kaki<select name="shoes"><option value="">Pilih alas kaki</option><option value="shoes">Sepatu tertutup</option><option value="crocs">Crocs</option><option value="sandals">Sandal</option></select></label>
+<label>Atasan<select name="top"><option value="">Pilih atasan</option><option value="regular">Kaos biasa / kemeja</option><option value="crop">Crop top tanpa outer</option><option value="open">Crop top + outer terbuka</option><option value="closed">Crop top + outer tertutup</option></select></label>
+<output aria-live="polite"></output>
+</form>
+</section>
+</main>
+<dialog><video autoplay playsinline muted></video><button id="snap" disabled>Jepret</button><button id="cancel">Batal</button></dialog>
+<script>
+function evaluateOutfit({place, shoes, top}) {
+    const reasons = [];
+    if (shoes === 'crocs' && place === 'exam') reasons.push('Crocs dilarang saat masuk ruang ujian.');
+    if (shoes === 'sandals') reasons.push('Sandal dilarang menurut poster.');
+    if (top === 'crop') reasons.push('Crop top harus dipakai dengan outer.');
+    if (reasons.length) return ['Tidak sesuai', ...reasons];
+    if (!shoes || !top) return ['Perlu dicek', 'Lengkapi pilihan alas kaki dan atasan.'];
+    return ['Sesuai', 'Atasan dan alas kaki memenuhi aturan simulasi.'];
+}
+
+const form = document.querySelector('form');
+const output = document.querySelector('output');
+function refresh() {
+    const result = evaluateOutfit(Object.fromEntries(new FormData(form)));
+    output.dataset.status = result[0];
+    output.textContent = result.join('\n');
+}
+form.onchange = refresh;
+refresh();
+
+const get = id => document.getElementById(id);
+const dialog = document.querySelector('dialog');
+const video = document.querySelector('video');
+function showPhoto(blob) {
+    const preview = get('preview');
+    if (preview.src) URL.revokeObjectURL(preview.src);
+    preview.src = URL.createObjectURL(blob);
+    preview.hidden = false;
+    get('empty').hidden = true;
+    get('error').textContent = '';
+    form.reset();
+    refresh();
+}
+get('upload').onchange = event => {
+    const file = event.target.files[0];
+    if (file) showPhoto(file);
+    event.target.value = '';
+};
+get('camera').onclick = async () => {
+    try {
+        video.srcObject = await navigator.mediaDevices.getUserMedia({video:true});
+        dialog.showModal();
+    } catch {
+        get('error').textContent = 'Kamera tidak tersedia. Periksa izin browser atau unggah foto.';
+    }
+};
+video.onloadeddata = () => get('snap').disabled = false;
+dialog.onclose = () => {
+    video.srcObject?.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    get('snap').disabled = true;
+};
+get('cancel').onclick = () => dialog.close();
+get('snap').onclick = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    canvas.toBlob(blob => {
+        if (blob) showPhoto(blob);
+        else get('error').textContent = 'Foto gagal diambil. Coba lagi.';
+    });
+    dialog.close();
+};
+</script>
+</html>

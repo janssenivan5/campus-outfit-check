@@ -1,8 +1,14 @@
 # Cek Outfit Kampus
 
+## Deteksi bawahan otomatis
+
+Letakkan best.pt dari latihan tiga kelas dan yolo11n.pt pendeteksi orang di samping app.py. Keduanya tersedia lokal di laptop proyek dan diabaikan Git. Di komputer baru, pasang dependensi dengan python -m pip install -r requirements.txt dan sediakan kedua model sebelum menjalankan jalankan.cmd. Tanpa berkas model, formulir berjalan manual.
+
+Pilih Ambil foto atau Unggah foto. Pada foto grup, pilih nomor dari kiri. Kotak merah muda menunjukkan prediksi bawahan. Konfirmasi panjang rok dan kondisi jeans. Periksa saran sebelum menggunakan hasil. Jika deteksi bertentangan atau kosong, pilih secara manual. Model dilatih untuk pants, shorts dan skirt saja.
+
 ## Progres proyek — 26 Desember 2026
 
-**Posisi terakhir:** web lokal siap untuk pemeriksaan manual. Model khusus pakaian kampus belum dilatih. Mulai sesi berikutnya dari persiapan dataset.
+**Posisi terakhir:** web lokal mendeteksi tiga jenis bawahan. Detail lain diisi manual.
 
 ### Selesai
 
@@ -15,21 +21,14 @@
 - [x] Jalankan empat tes aturan dan uji pergantian input dengan foto simulasi.
 - [x] Siapkan notebook Colab dan rancangan 15 kelas deteksi.
 
-### Sesi berikutnya — persiapan training
+### Checkpoint setelah eksperimen rok versi 5
 
-- [ ] Buka Latihan_Outfit.ipynb di Colab. Jalankan sampai langkah 2 dengan satu foto untuk mengecek prediksi model umum.
-- [ ] Tinjau 15 kelas di langkah 3 bersama aturan.py. Tentukan contoh setiap kelas sebelum memberi label. Konfirmasi cara menilai KTM yang tertutup.
-- [ ] Kumpulkan contoh foto primer dan periksa lisensi serta label dataset sekunder dari Kaggle.
-- [ ] Coba anotasi beberapa foto. Periksa kotak dan ID kelas sebelum melanjutkan ke seluruh dataset.
-- [ ] Pisahkan orang antara data latih, validasi, dan uji. Periksa kelengkapan kelas dan ekspor dataset.zip dalam format YOLO.
-- [ ] Jalankan training singkat di Colab. Periksa hasil validasi dan simpan best.pt.
-
-### Setelah training
-
-- [ ] Uji model pada data uji terpisah dan catat hasil per kelas serta kesalahan keputusan aturan.
-- [ ] Hubungkan best.pt ke web dan uji saran otomatis dari kamera serta galeri.
-- [ ] Simpan perubahan kode dengan commit dan push ke GitHub. Foto dan data pribadi tetap di luar repo.
-- [ ] Deploy, uji tautan dari HP saat laptop mati, lalu siapkan laporan dan demo.
+- Model web aktif memakai best.pt tiga kelas (pants, shorts, skirt) dan yolo11n.pt untuk orang. Pengguna sudah menguji skenario kamera, unggah, grup dan aturan. Enam tes aturan lulus. Konfirmasi panjang rok tetap manual.
+- Latihan_Kaggle.ipynb untuk 2 kelas, Latihan_3_Kelas.ipynb untuk 3 kelas, Uji_Foto_Baru.ipynb untuk prediksi.
+- Eksperimen_Rok_28_v5.ipynb memakai Rok_Gabungan_28_v5.zip. Ada 10 foto koleksi pengguna (asal per foto masih perlu konfirmasi) dan 18 foto sekunder Kaggle. Empat koreksi ke rok_pendek pada ID 11317, 24862, 2560, 16379. Pengguna menyetujui 8 tambahan rok panjang. Data latih 12 per kelas dan validasi 2 per kelas.
+- YOLO11n 80 epoch, 320 piksel, batch 2. Pada skor minimal 0,4 dan IoU minimal 0,5, versi 5 cocok pada 24/24 latih. Di validasi satu foto benar tanpa konflik, satu mendapat dua kelas berlawanan, dua terlewat. Versi 4 satu benar dan tiga terlewat. Belum ada tes independen. Bobot eksperimen dua kelas di Hasil_Training_Rok_28_v5.zip tidak boleh menimpa best.pt web.
+- Berikutnya: periksa Perbandingan_Validasi_v4_v5.png (kaggle_5809 dan kaggle_6695 terlewat, rok_panjang_01 konflik), tambah variasi sekitar lutut, siapkan tes terpisah berdasarkan orang. Konfirmasi sumber dan izin. Lanjutkan kategori lain, evaluasi, deploy, dan laporan.
+- Simpan ZIP, model dan foto di penyimpanan privat. Git menyimpan kode dan notebook tanpa output foto. Bila pindah perangkat, pulihkan file privat secara terpisah.
 
 Di Windows, klik dua kali jalankan.cmd. Biarkan terminal terbuka selama memakai web. Tekan Ctrl+C di terminal untuk berhenti. Jika browser belum terbuka, salin alamat lokal yang muncul di terminal. Kamera membutuhkan izin browser. Untuk mencoba tanpa kamera, pilih Unggah foto atau Tanpa foto.
 

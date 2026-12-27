@@ -2,6 +2,8 @@
 setlocal
 cd /d "%~dp0"
 if exist "..\work\libs\streamlit\__init__.py" set "PYTHONPATH=%CD%\..\work\libs;%PYTHONPATH%"
+if exist "..\work\infer\ultralytics\__init__.py" set "PYTHONPATH=%CD%\..\work\infer;%PYTHONPATH%"
+set "YOLO_OFFLINE=true"
 set "URL=http://127.0.0.1:8502"
 curl.exe --noproxy "*" -fs --max-time 2 "%URL%/_stcore/health" | findstr /x "ok" >nul
 if not errorlevel 1 (

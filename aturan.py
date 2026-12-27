@@ -27,12 +27,15 @@ LABEL = {
 PILIHAN = {
     "Atasan": ["kaos", "kemeja", "crop_top", "crop_terbuka", "crop_tertutup",
                "crop_ragu", "tanpa_lengan", "kardigan_transparan"],
-    "Bawahan": ["celana_panjang", "jeans_robek", "celana_pendek", "rok_pendek", "rok_panjang"],
+    "Bawahan": ["celana_panjang", "jeans_robek", "celana_pendek", "rok_pendek", "rok_panjang",
+                "panjang_cek", "rok_cek"],
     "Alas kaki": ["sepatu", "crocs", "sandal"],
     "KTM": ["ktm_gantung", "tali", "tanpa_ktm"],
 }
 TEKS = {
     **LABEL,
+    "panjang_cek": "Celana panjang · cek kondisi jeans",
+    "rok_cek": "Rok · cek panjang",
     "crop_top": "Crop top tanpa outer",
     "crop_terbuka": "Crop top + outer terbuka",
     "crop_tertutup": "Crop top + outer tertutup",
@@ -57,7 +60,11 @@ def periksa(lokasi, pilihan):
     rincian = {}
     for bagian, opsi in PILIHAN.items():
         nilai = pilihan.get(bagian)
-        if nilai not in opsi:
+        if nilai == "rok_cek":
+            rincian[bagian] = (CEK, "Pilih panjang rok berdasarkan posisi ujung rok terhadap lutut.")
+        elif nilai == "panjang_cek":
+            rincian[bagian] = (CEK, "Konfirmasi celana panjang utuh atau jeans robek.")
+        elif nilai not in opsi:
             rincian[bagian] = (CEK, f"Pastikan {bagian.lower()} terlihat jelas.")
         elif nilai == "crocs" and lokasi == UJIAN:
             rincian[bagian] = (GAGAL, "Ganti Crocs dengan sepatu sebelum masuk ruang ujian.")
@@ -74,6 +81,10 @@ def periksa(lokasi, pilihan):
 
 
 def saran_model(label):
+    if len(set(label)) > 1 and set(label).intersection({"pants", "shorts", "skirt"}):
+        return {}
+    if label and label[0] in BAWAHAN:
+        return {"Bawahan": BAWAHAN[label[0]]}
     # Tidak terdeteksi belum tentu tidak dipakai. Konfirmasi outer secara manual.
     saran = {}
     for bagian, opsi in PILIHAN.items():
@@ -82,3 +93,18 @@ def saran_model(label):
             nilai = cocok.pop()
             saran[bagian] = "crop_ragu" if nilai == "crop_top" else nilai
     return saran
+
+
+BAWAHAN = {"pants": "panjang_cek", "shorts": "celana_pendek", "skirt": "rok_cek"}
+
+
+def pilih_kotak(deteksi, orang):
+    # Kotak yang berada di dua orang sekaligus harus diperiksa manual.
+    hasil = [[] for _ in orang]
+    for nama, skor, (a, b, c, d) in deteksi:
+        x, y = (a+c)/2, (b+d)/2
+        cocok = [i for i, (kiri, atas, kanan, bawah) in enumerate(orang)
+                 if kiri <= x <= kanan and atas <= y <= bawah]
+        if len(cocok) == 1:
+            hasil[cocok[0]].append((nama, skor, (a,b,c,d)))
+    return hasil
